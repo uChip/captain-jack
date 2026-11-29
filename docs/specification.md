@@ -353,17 +353,15 @@ History: [log.md#33-speaker](log.md#33-speaker), [log.md#issue-26](log.md#issue-
 
 **Description**: 40mm diameter, 4Ω, 5W speaker (the XVF3800 doesn't
 ship with one). Its 5W rating matches the XVF3800's nominal 5W onboard
-amp. **Status: stopgap since 2026-11-18** - three external amps (TPA2012)
-have failed in a row, cause still unknown (see
-[log.md#issue-26](log.md#issue-26)), so the speaker is on the XVF3800's
-onboard amp (JST connector, 3.5mm jack empty) with `playback.py`'s
-`OUTPUT_GAIN_DB` at -10dB, the onboard amp's clean limit. The design, when
-an external amp is back: connected via an external amp fed from the
-XVF3800's 3.5mm jack (bypassing the onboard amp's clipping, see
-[Open Issues](#5-open-issues) issue 26), at 12 dB, the second-lowest of its 4
-strap-pin gain settings. It started at the lowest and was raised because
-Kath found Jack too quiet. Left channel only: left SD open (pulled high,
-enabled), right SD grounded (off).
+amp. Connected via an external amp fed from the XVF3800's 3.5mm jack
+(bypassing the onboard amp's clipping, see [Open Issues](#5-open-issues)
+issue 26): a PAM8302 (mono 2.5W, fixed 24 dB gain with an input trim pot)
+on its own buck at 4.8V, fitted by 2026-11-29 after three TPA2012s failed
+in a row, cause never found (see [log.md#issue-26](log.md#issue-26)). The
+2026-11-18 to 2026-11-29 stopgap ran the speaker from the onboard amp (JST
+connector) with `playback.py`'s `OUTPUT_GAIN_DB` at -10dB, the onboard
+amp's clean limit; that cap is still in place until the level is re-set
+for the new amp. Exact parts: [parts-list.md](parts-list.md).
 Mounted inside the bird's rebuilt electronics enclosure as of 2026-10-06
 — see [3.6](#36-physical-statue-and-perch).
 

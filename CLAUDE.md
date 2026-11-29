@@ -722,7 +722,7 @@ worked in parallel if priorities change.
      only runs ambient motion in On Watch today. Reply-cued gestures
      designed 2026-11-13 (Chip: hybrid, a leading `GESTURE: <cue>` line
      from Haiku, only when the reply calls for it; spec 4.12), not built.
-     Order (Chip): new head on (item 13) -> audition the 11 cued gestures
+     Order (Chip): new head on (item 13, done) -> audition the 11 cued gestures
      (a slice of item 12, brought forward) -> build -> live watch. Spec
      4.12 "Before building". Also designed the same day, opt-in and
      decided by eye: mirrored gestures and a resting side (Asleep
@@ -906,8 +906,9 @@ worked in parallel if priorities change.
     and measured ~10dB louder; see log.md 4.2), and the small, slow
     gestures not yet checked for PWM stepping ("Done so far" item 8).
 13. Head reprint for right-tilt clearance (Chip, 2026-11-07). Reprinted
-    2026-11-13, not yet installed; Chip installs it next, ahead of the
-    amp (now the first step of the On Watch gesture work, item 8).
+    2026-11-13, painted and installed by 2026-11-25 (offsets retuned,
+    b514af0: roll 55 -> 50, yaw 33 -> 31); the yaw rechecks below are
+    still to run.
     With the head tipped fully right (roll 50) and turned well left, the
     neck rubs the body, and the bottom of the neck rises above the collar
     and catches on it coming back upright. Left side clean (the sculpture

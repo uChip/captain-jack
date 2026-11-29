@@ -1611,6 +1611,22 @@ with its own supply (e.g. Kinter MA170+, Nobsound) was considered and passed
 over for now: those run 18-100W, enough to destroy the 5W speaker if the
 knob is turned up.
 
+**PAM8302 fitted, reported by Chip 2026-11-29**: the new amps arrived - one
+Adafruit PAM8302 (mono 2.5W) and a 5-pack of no-name boards with the same
+PCB layout. Separate-supply test first: one no-name board ran from a 5V USB
+charger, driven by the XVF3800, for over a day with no faults (case open on
+the workbench), apart from an audible hum. Then a new board for the
+enclosure: the same no-name amp on the buck (tuned to 4.8V), with the 100uF
+and 0.1uF caps and the 5.6V zener on the supply between buck and amp, and
+the XVF3800 drive unchanged (560 ohm series resistor). The hum traced to the
+USB cable between the Pi and the Arduino: reseating its connector cleared it
+- a poor shield/ground contact there was likely giving the audio a second,
+noisy ground path. Note the new board is back on the 12V supply shared with
+the servos (through the buck), so the "VDD transients / ground shifts from
+the servos" suspects from amp 3 are not ruled out by the bench day; the long
+run inside the bird is the real test. `OUTPUT_GAIN_DB` is still the
+stopgap's -10dB until the level is re-set for this amp.
+
 ## CLAUDE.md History
 
 ### Arduino toolchain and servo wiring
@@ -2566,6 +2582,13 @@ person STT failed on. A noise matches no one, so it still turns back.
 `check_turn_back_on_noise` extended, confirmed failing on the old code.
 The doubled-transcript reject itself is an STT issue, noted and left for
 now.
+
+Reported by Chip 2026-11-29: the second reprinted head (more neck clearance
+on the right, for the roll-50 rub/catch found 2026-11-07) is painted and
+installed. Head realigned by hand afterwards in `ServoControl.ino`
+(b514af0, 2026-11-25): `ROLL_OFFSET` 55 -> 50, `YAW_OFFSET` 33 -> 31. Not
+yet done: the `exercise_yaw.py` rechecks at `--roll 20` and `--roll -30`,
+each at `--swing 40` and `--swing 50`.
 
 ### 4.10 Idle and Ambient Audio Player
 
