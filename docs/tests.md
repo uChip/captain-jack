@@ -202,7 +202,10 @@ when it was last confirmed passing.
   equal on both sides, no stutter, buzzing or straining at the ends, and
   the servo not hot afterwards. Refuses a swing past the nominal yaw
   range (at most 60 from the resting 70).
-- **Last run**: 2026-10-30: +-20 to +-50, 30 and 100 round trips each,
+- **Last run**: 2026-11-29, reprinted head: `--roll 20` and `--roll -30`
+  at +-40 and +-50, 30 round trips each - all clean, no rubbing; full right
+  at +-50 at the stops, so roll max 50 -> 47, rerun `--roll 17 --swing 50`
+  clean. Earlier, 2026-10-30: +-20 to +-50, 30 and 100 round trips each,
   roll at rest - pass (smooth, quiet; slight noise at far left of +-50).
   Held ends at +-50: 45mm right / 47mm left on the 318mm circumference
   (target 44). `--roll -10` +-40 pass; `--roll 10` +-40 **fail** -

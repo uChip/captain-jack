@@ -905,15 +905,11 @@ worked in parallel if priorities change.
     "a bit" bigger than +-3 (the original 41deg swing looked exaggerated
     and measured ~10dB louder; see log.md 4.2), and the small, slow
     gestures not yet checked for PWM stepping ("Done so far" item 8).
-13. Head reprint for right-tilt clearance (Chip, 2026-11-07). Reprinted
-    2026-11-13, painted and installed by 2026-11-25 (offsets retuned,
-    b514af0: roll 55 -> 50, yaw 33 -> 31); the yaw rechecks below are
-    still to run.
-    With the head tipped fully right (roll 50) and turned well left, the
-    neck rubs the body, and the bottom of the neck rises above the collar
-    and catches on it coming back upright. Left side clean (the sculpture
-    isn't symmetrical). Reprint the head with more clearance on that side,
-    then rerun `tests/exercise_yaw.py` at `--roll 20` and `--roll -30`,
-    each at `--swing 40` and `--swing 50` (the reprint narrows the neck
-    2mm inside the collar, so both sides get rechecked). See
-    `docs/log.md`'s 4.9 history (2026-11-07).
+13. Done 2026-11-29: head reprint for right-tilt clearance (Chip,
+    2026-11-07; the full right tip with a wide left yaw rubbed and caught
+    on the collar). Reprint installed by 2026-11-25 (offsets roll 55 ->
+    50, yaw 33 -> 31, b514af0). All four `tests/exercise_yaw.py` rechecks
+    (`--roll 20`/`-30`, `--swing 40`/`50`) ran clean with no rubbing;
+    full right at +-50 was reaching the stops, so `ROLL_RANGE` 50 -> 47
+    (Chip), then clean and off the stops. See `docs/log.md`'s 4.9
+    history (2026-11-29).

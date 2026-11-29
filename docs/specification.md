@@ -1940,8 +1940,8 @@ could be built before or after them.
 for `mirror: true`, and the resting sides; Chip watching, after the new
 head is on):
 
-1. **Range is lopsided.** Roll rests at 30 of 0-50: 30 deg available to
-   the left, only 20 to the right. A gesture asking for more is cut off at
+1. **Range is lopsided.** Roll rests at 30 of 0-47: 30 deg available to
+   the left, only 17 to the right (backed off from 20, 2026-11-29). A gesture asking for more is cut off at
    the limit and flattens. Check each one at its written size, and watch
    for a flattened end, especially on right tips.
 2. **Mirrored is a new gesture.** Mirroring a left lean sends it right,
@@ -1998,7 +1998,7 @@ upstream sensor relay in the new design):
     is a nominal 0–48 value (0 = open, 48 = fully closed; rest is
     closed), clamped, then offset in firmware onto the physical PWM
     range.
-  - **Head motion axes**: `p<PP>` (nominal 0–50), `r<RR>` (nominal 0–50),
+  - **Head motion axes**: `p<PP>` (nominal 0–50), `r<RR>` (nominal 0–47; 0–50 until 2026-11-29),
     and `y<YY>` (nominal 0–130) each stage a pitch/roll/yaw target —
     clamped, then offset in firmware onto their physical PWM ranges —
     without moving anything yet. `t<TTTT>` (0–9999ms, clamped) stages

@@ -44,7 +44,7 @@ import serial_link  # noqa: E402
 from motion import Motion  # noqa: E402
 
 YAW_MIN, YAW_MAX = 0, 130   # nominal yaw range the firmware accepts (spec 4.13)
-ROLL_MIN, ROLL_MAX = 0, 50
+ROLL_MIN, ROLL_MAX = 0, 47   # ServoControl.ino ROLL_RANGE
 CENTER_HOLD_S = 4.0
 
 

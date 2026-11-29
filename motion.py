@@ -54,7 +54,7 @@ import serial_link
 CATALOG_PATH = Path(__file__).parent / "docs" / "gesture-catalog.yaml"
 WAV_DIR = Path(__file__).parent / "wavFiles"
 
-AXIS_RANGE = {"p": (0, 50), "r": (0, 50), "y": (0, 130)}
+AXIS_RANGE = {"p": (0, 50), "r": (0, 47), "y": (0, 130)}   # match ServoControl.ino ranges
 BEAK_RANGE = (0, serial_link.BEAK_RANGE)
 REST_ON_STOP_MS = 1000   # Motion.stop()'s return to rest - slow enough not to jerk
 

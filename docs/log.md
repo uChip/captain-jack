@@ -2595,6 +2595,18 @@ installed. Head realigned by hand afterwards in `ServoControl.ino`
 yet done: the `exercise_yaw.py` rechecks at `--roll 20` and `--roll -30`,
 each at `--swing 40` and `--swing 50`.
 
+Rechecks run 2026-11-29 (30 round trips each, 1000ms sweeps, Chip
+watching): `--roll 20 --swing 40` clean, no rubbing, no catch on the way
+back upright - the reprint fixed the 2026-11-07 fault. `--roll 20 --swing
+50` didn't hang up but was clearly at the stops; Chip asked for 3 deg off
+the right roll limit to keep motion smooth: `ROLL_RANGE` 50 -> 47 in
+`ServoControl.ino` (uploaded), `motion.py`'s `AXIS_RANGE["r"]` and
+`exercise_yaw.py`'s `ROLL_MAX` matched. Rerun at the new limit (`--roll 17
+--swing 50`): clean, smooth, off the stops. `--roll -30` at `--swing 40`
+and `--swing 50`: both clean, no rubbing. Right tips now have 17 deg (rest
+30 of 0-47); gestures asking for more get clamped - spec 4.12's audition
+checklist item 1.
+
 ### 4.10 Idle and Ambient Audio Player
 
 **Off Watch's (and On Watch's) behavior loop**: an earlier sketch of
