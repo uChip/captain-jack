@@ -9,7 +9,7 @@ on the XVF3800 to max (60) first so the only variable is digital level.
 The listener reports the loudest step that still sounds clean.
 
 Run: venv/bin/python tests/test_speaker_level_ladder.py [clip.wav] [dB ...]
-     (defaults: DeadMenTellNoTales.wav, steps -14 -10 -6 -3)
+     (defaults: DeadMenTellNoTales.wav, steps -10 -6 -3 0)
 """
 
 import array

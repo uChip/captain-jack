@@ -41,13 +41,14 @@ DEVICE_MATCH = "XVF3800"
 ALSA_CARD = "Array"
 HW_VOLUME_MAX = 60
 
-# Open Issues issue 26: the XVF3800's onboard amp clips above about -10dBFS
-# even at max hardware volume. 2026-10-06 to 2026-11-18 the speaker ran from an
-# external amp on the 3.5mm jack with no cap (0.0). Back on the onboard amp
-# (JST) as a stopgap since 2026-11-18, after three external amps failed (see
-# log.md issue 26), so the -10dB cap is back. Return to 0.0 when an external
-# amp is fitted again.
-OUTPUT_GAIN_DB = -10.0
+# Output level cap. Open Issues issue 26: the XVF3800's onboard amp clips above
+# about -10dBFS; 2026-10-06 to 2026-11-10 an external TPA2012 on the 3.5mm jack
+# ran clean at 0.0, and 2026-11-18 to 2026-11-29 the onboard amp was back as a
+# stopgap at -10dB (log.md issue 26). Since 2026-11-29 a PAM8302 on the 3.5mm
+# jack, trim pot at about 3/4: the level ladder clipped at -3 and 0dBFS and was
+# clean at -6, so -6dB "for now" (Chip). Turning the pot down and going back to
+# 0.0 would be an equivalent alternative if it ever matters.
+OUTPUT_GAIN_DB = -6.0
 
 # Beak-sync (spec 4.8): maps the played audio's smoothed RMS envelope to a
 # beak angle (0=open, BEAK_RANGE=closed - ServoControl.ino; silence rests closed).

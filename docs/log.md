@@ -1624,8 +1624,13 @@ USB cable between the Pi and the Arduino: reseating its connector cleared it
 noisy ground path. Note the new board is back on the 12V supply shared with
 the servos (through the buck), so the "VDD transients / ground shifts from
 the servos" suspects from amp 3 are not ruled out by the bench day; the long
-run inside the bird is the real test. `OUTPUT_GAIN_DB` is still the
-stopgap's -10dB until the level is re-set for this amp.
+run inside the bird is the real test.
+
+Level re-set the same day (`tests/test_speaker_level_ladder.py`, default
+-10/-6/-3/0dBFS, ALSA volume max, PAM8302 trim pot at about 3/4, Chip
+listening): -3 and 0 start to clip, -6 clean. `OUTPUT_GAIN_DB` -10 -> -6
+"for now" (Chip). The pot is analog gain ahead of the same clipping point,
+so turning it down and returning to 0.0 would be equivalent; left as is.
 
 ## CLAUDE.md History
 

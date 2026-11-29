@@ -360,8 +360,9 @@ on its own buck at 4.8V, fitted by 2026-11-29 after three TPA2012s failed
 in a row, cause never found (see [log.md#issue-26](log.md#issue-26)). The
 2026-11-18 to 2026-11-29 stopgap ran the speaker from the onboard amp (JST
 connector) with `playback.py`'s `OUTPUT_GAIN_DB` at -10dB, the onboard
-amp's clean limit; that cap is still in place until the level is re-set
-for the new amp. Exact parts: [parts-list.md](parts-list.md).
+amp's clean limit. With the PAM8302's trim pot at about 3/4, the level
+ladder (2026-11-29) clipped at -3 and 0dBFS and was clean at -6, so
+`OUTPUT_GAIN_DB` is -6dB for now. Exact parts: [parts-list.md](parts-list.md).
 Mounted inside the bird's rebuilt electronics enclosure as of 2026-10-06
 — see [3.6](#36-physical-statue-and-perch).
 

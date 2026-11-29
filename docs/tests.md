@@ -684,13 +684,15 @@ when it was last confirmed passing.
   output starts clipping ([Open Issue 26](specification.md#5-open-issues)).
 - **Script**: [`../tests/test_speaker_level_ladder.py`](../tests/test_speaker_level_ladder.py)
 - **Run**: `venv/bin/python tests/test_speaker_level_ladder.py [clip.wav] [dB ...]`
-  (defaults: `DeadMenTellNoTales.wav` at −14, −10, −6, −3dBFS). Sets both
+  (defaults: `DeadMenTellNoTales.wav` at −10, −6, −3, 0dBFS). Sets both
   XVF3800 `PCM Playback Volume` controls to max (60) first, then plays
   the clip once per step, loudest last, with 2s of silence between.
   **Needs a person listening at the bird.**
 - **Expected**: every step is audible. The result to record is the
   loudest step that still sounds clean.
-- **Last run**: 2026-09-25, board unmounted on the table: −14 and −10
+- **Last run**: 2026-11-29, PAM8302 external amp (trim pot ~3/4), mounted
+  in the bird: −10 and −6 clean, −3 and 0 start to clip; `OUTPUT_GAIN_DB`
+  set to −6. Earlier, 2026-09-25, onboard amp, board unmounted on the table: −14 and −10
   clean, −6 crackling, −3 worse (0dBFS was mostly static in an earlier
   one-off play). Same day through headphones on the 3.5mm jack: all four
   steps clean and plenty loud — the clipping is in the speaker path only.
