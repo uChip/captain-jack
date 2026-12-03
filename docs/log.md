@@ -2041,6 +2041,30 @@ auditioned. Regression check in `tests/test_beak_sync.py`, failing on the
 old code. The 2026-11-10 measurements still stand: they were taken
 without Playback, so they measured the gestures themselves.
 
+### Beak flutter at midrange on the new servo
+
+**Diagnosed 2026-12-03, fix not yet built.** Since the 2026-11-07 swap to
+the K-Power WK-P0025 (plastic gears, 4.9V via a series diode, 100uF after
+the diode; see 4.9's 2026-11-07 entry), the beak flutters often during
+speech and in Asleep beak excursions. Chip, driving the Arduino by hand:
+`b0` and `b48` hold still; a single jump from either end to `b25` (or a
+similar midpoint) flutters every time, and keeps fluttering until a command
+toward either end is given. So it isn't beak-sync or the command stream
+(one command is enough). The lightest touch on the beak Chip could manage,
+in no particular direction, stopped it at once.
+
+Reading: the servo hunting inside its own gear play. At the ends the beak
+rests against something that takes up the backlash; in midrange it hangs
+nearly unloaded and the position loop never settles. Supply sag through
+the diode was the other candidate, but a fingertip's load wouldn't cure
+that. Fix (Chip): a very light spring on the beak so the gears are always
+pushed one way. Keep it weak - a steady load costs servo current and
+noise, and noise is why this servo was fitted. Fallbacks if the spring
+isn't enough: a little hinge friction, a bigger cap (470-1000uF), or
+trying it without the diode. After fitting, recheck the `b0`/`b48`/`b25`
+jumps, a beak-sync clip (`playback.py --beak`), and that the closed
+position (`BEAK_RANGE` 48) still closes fully against the spring.
+
 ### Debounce-vs-throttle bug (first live test sent nothing at all)
 
 **Found and fixed 2026-10-06**, same first live watch session, before
