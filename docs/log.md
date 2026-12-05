@@ -2065,6 +2065,15 @@ trying it without the diode. After fitting, recheck the `b0`/`b48`/`b25`
 jumps, a beak-sync clip (`playback.py --beak`), and that the closed
 position (`BEAK_RANGE` 48) still closes fully against the spring.
 
+2026-12-05, rubber band tried and dropped: Chip tried a rubber band on the
+old spare head (not Jack's). He could get a reasonable tension on the
+beak mechanism, but without reprinting the head there was no good way to
+keep the band in place. Now planned: a custom torsion spring wound from
+spring wire to sit on the beak hinge. It needs a reprinted beak, which is
+far easier than reprinting and repainting the whole head. Chip is
+reprinting the beak 2026-12-05; the wire is ordered, due in a day or two.
+The rechecks above still apply once it's fitted.
+
 ### Debounce-vs-throttle bug (first live test sent nothing at all)
 
 **Found and fixed 2026-10-06**, same first live watch session, before
