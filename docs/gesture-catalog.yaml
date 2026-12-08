@@ -216,24 +216,28 @@ on_watch:
 
   - id: em-curious-tilt
     name: "Curious Tilt — roll + pitch + slight yaw"
+    mirror: toward   # tip toward the speaker's side - a parrot looks with the eye on that side (Chip, audition 2026-12-08); left gets the full 25, right is cut to 17 by the roll limit; speaker centered: tip left
     moves:
-      - {dr: 25, dp: 15, dy: 10, t: 400, wait_ms: 430}
+      - {dr: 25, dp: 15, dy: 10, t: 400, wait_ms: 1000}   # ~0.6s hold at the top (was 430): Chip, audition 2026-12-08
       - {dr: 0, dp: 0, dy: 0, t: 300, wait_ms: 330}
 
   - id: em-skeptical-lean
     name: "Skeptical Lean — roll + yaw"
+    mirror: away   # lean and turn away from the speaker's side (Chip, audition 2026-12-08); as written leans left, away from a speaker on his right; speaker centered: lean left (Chip)
     moves:
-      - {dr: -20, dy: 15, t: 400, wait_ms: 430}
+      - {dr: -20, dy: 15, t: 400, wait_ms: 1400}   # ~1.0s hold at the top (was 430; 0.6s tried, "could be even longer"): Chip, audition 2026-12-08
       - {dr: 0, dy: 0, t: 300, wait_ms: 330}
 
   - id: em-excited-bob
     name: "Excited Bob — pitch oscillation + roll pulses"
+    # Audition 2026-12-08 (Chip): as written (+-20 pitch, +-10 roll; top cut to +15) shook the whole assembly.
+    # Stroke shortened 25%, taken off the top (+6/-20, preferred over +15/-11), roll +-8: still clearly excited.
     moves:   # oscillation hand-unrolled — every playback looks identical, see specification.md 4.12 known gaps
-      - {dp: 20, dr: 10, t: 100, wait_ms: 130}
-      - {dp: -20, dr: -10, t: 100, wait_ms: 130}
-      - {dp: 20, dr: 10, t: 100, wait_ms: 130}
-      - {dp: -20, dr: -10, t: 100, wait_ms: 130}
-      - {dp: 20, dr: 10, t: 100, wait_ms: 130}
+      - {dp: 6, dr: 8, t: 100, wait_ms: 130}
+      - {dp: -20, dr: -8, t: 100, wait_ms: 130}
+      - {dp: 6, dr: 8, t: 100, wait_ms: 130}
+      - {dp: -20, dr: -8, t: 100, wait_ms: 130}
+      - {dp: 6, dr: 8, t: 100, wait_ms: 130}
       - {dp: 0, dr: 0, t: 100, wait_ms: 130}
 
   - id: em-thinking-sway
@@ -311,6 +315,7 @@ on_watch:
 
   - id: ex-head-cock
     name: "Head Cock — classic parrot tilt"
+    # No reply cue: auditioned 2026-12-08, too like em-curious-tilt to be worth a second "curious" gesture (Chip). Kept, unused.
     moves:
       - {dr: 30, dp: 10, dy: 10, t: 400, wait_ms: 430}
       - {dr: 0, dp: 0, dy: 0, t: 300, wait_ms: 330}

@@ -1840,7 +1840,8 @@ for it. Reasoning and alternatives in log.md 4.12.
   catalog as a `cue:` key on each On Watch gesture. This fills the
   "selection tag" gap listed above. Starting set: `nod`
   (em-affirmation-nod, cv-agreement-motion), `shake` (em-negation-shake,
-  cv-disagreement-motion), `curious` (em-curious-tilt, ex-head-cock),
+  cv-disagreement-motion), `curious` (em-curious-tilt; ex-head-cock dropped at the 2026-12-08
+  audition as too similar),
   `skeptical` (em-skeptical-lean), `excited` (em-excited-bob), `thinking`
   (em-thinking-sway), `proud` (ex-showmanship-bob), `surprised`
   (em-alert-perk). Where a cue has several gestures, code picks one at
