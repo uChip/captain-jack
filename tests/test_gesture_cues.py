@@ -115,9 +115,12 @@ def check_whole_reply():
          "skeptical", None),
         ("Off to me hammock, then.\nMODE: NAP\nMEMORY: NONE\nGESTURE: nod", "nod", "NAP"),
         ("Just a plain reply, Captain.\nMODE: NONE\nMEMORY: NONE", None, None),
+        ("GESTURE: thinking\n\nSnow in Sun Lakes? Unlikely, Captain.\n\nMODE: NONE\nMEMORY: NONE",
+         "thinking", None),
     ]:
         turn = take_turn(FakeClient(reply), [], "hello", memory_dir=scratch)
         if turn.gesture != want_cue or turn.mode != want_mode or "GESTURE" in turn.spoken \
+                or turn.spoken != turn.spoken.strip() \
                 or "MODE" in turn.spoken or "MEMORY" in turn.spoken:
             errors.append(f"take_turn on {reply[:30]!r}: {turn!r}")
     return errors

@@ -726,8 +726,10 @@ worked in parallel if priorities change.
      (done 2026-12-08, `tests/audition_on_watch.py`: head cock dropped,
      curious tilt `mirror: toward`, skeptical lean `mirror: away`, several
      retimed; log.md 4.12) -> build (done 2026-12-08: `GESTURE: <cue>` ->
-     `Motion.play_cue()`; live-Haiku check written, blocked on a rejected
-     API key) -> live watch. Spec
+     `Motion.play_cue()`; live Haiku 26/26 well-formed, restraint
+     tightened) -> live watch (done 2026-12-08, session30: "much more
+     alive", mirroring correct). Next: journal review of cue frequency,
+     then speech-rhythm lifts (spec 4.12's second step). Spec
      4.12 "Before building". Also designed the same day, opt-in and
      decided by eye: a resting side (Asleep "getting comfortable" after
      a snort) - not yet auditioned. Audition with spec 4.12's

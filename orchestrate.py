@@ -113,7 +113,9 @@ def split_gesture_lines(reply: str) -> tuple[str, list[str]]:
     the cues found, in order. Done before split_tags(), so a GESTURE line
     Haiku puts at the very end can't hide the MEMORY: line from it."""
     cues = [c for c in (parse_cue(m.group(1)) for m in GESTURE_LINE_RE.finditer(reply)) if c]
-    return GESTURE_LINE_RE.sub("", reply), cues
+    # strip(): Haiku often leaves a blank line after the GESTURE line, which
+    # put the printed reply on the line after "Jack:" (session30, 2026-12-08).
+    return GESTURE_LINE_RE.sub("", reply).strip(), cues
 
 
 def split_memory_line(reply: str) -> tuple[str, str | None]:

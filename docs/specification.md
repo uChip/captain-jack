@@ -1819,8 +1819,8 @@ into this structure — see [gesture-catalog.yaml](gesture-catalog.yaml).
 
 **On Watch gestures from the reply — designed 2026-11-13, built 2026-12-08**
 (`orchestrate.py` `SpeechStreamer`/`split_gesture_lines()`, `coordinator.py`
-`on_cue`, `motion.py` `play_cue()`; `tests/test_gesture_cues.py`). Not yet
-watched live.
+`on_cue`, `motion.py` `play_cue()`; `tests/test_gesture_cues.py`). First
+watched live 2026-12-08 (session30).
 Chip's decisions: hybrid (Haiku picks the meaning, code handles timing
 and limits), a leading tag line, and a gesture only when the reply calls
 for it. Reasoning and alternatives in log.md 4.12.
@@ -1903,8 +1903,8 @@ are large (showmanship bob +-25 pitch, negation shake +-25 yaw). Order:
    since they only play with the mic closed. Needs neither the amp nor
    new code.
 3. **Build** per the design above - **built 2026-12-08** (live-Haiku
-   check `tests/gesture_cue_haiku.py` written; not yet run - the API key
-   was rejected that day). Then rerun the live-Haiku tag checks
+   check `tests/gesture_cue_haiku.py`: 26/26 well-formed; shutdown check
+   still 30/30). Step 4, live watch: done 2026-12-08 (session30). Then rerun the live-Haiku tag checks
    (`tests/voice_shutdown_haiku.py` and a new gesture-cue check) after the
    `identity.md` change, since a new leading line could disturb `MODE:` and
    `MEMORY:` placement.

@@ -3238,6 +3238,17 @@ capstan" still got `thinking` both times. The test's lines are
 deliberately mostly emotional, so real conversation should cue far less;
 the journal review settles whether more is needed.
 
+**First live watch, 2026-12-08 (session30, dev tree, `--port`).** Chip:
+"Some good gestures during conversation. Much more alive than previous."
+5 of 15 replies cued (thinking x2, curious, proud, skeptical); plain
+answers got none. Mirroring correct both times: curious tilt with Chip at
++55 (his right) tipped right, as written; skeptical lean with Chip at -47
+(his left) was mirrored, leaning right, away. Cosmetic bug found and
+fixed: Haiku often leaves a blank line after the GESTURE line, so the
+printed reply started with a newline and the text landed on the line
+after "Jack:" in the journal (speech unaffected) - `split_gesture_lines()`
+now strips.
+
 ### 4.13 Pi to Arduino Serial Link
 
 **Startup head snap traced to back-to-back resets, 2026-10-15.** Chip saw
