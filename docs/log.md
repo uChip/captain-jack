@@ -2041,6 +2041,9 @@ auditioned. Regression check in `tests/test_beak_sync.py`, failing on the
 old code. The 2026-11-10 measurements still stand: they were taken
 without Playback, so they measured the gestures themselves.
 
+Confirmed fixed in real use, 2026-12-08 (Chip), after running live since
+2026-11-13.
+
 ### Beak flutter at midrange on the new servo
 
 **Diagnosed 2026-12-03; fixed 2026-12-08 by a flexing bracket (see the
