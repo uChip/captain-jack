@@ -243,6 +243,22 @@ when it was last confirmed passing.
   10ms slice and highest sample per repeat, and each test's audio saved.
   No pass/fail - judged by ear.
 
+### On Watch gesture audition (manual, watching)
+
+- **Covers**: the 11 gestures planned to carry reply cues (spec 4.12
+  "Before building", step 2), each from rest and from a 50 deg DoA-style
+  turn to either side, optionally mirrored. Written 2026-12-08.
+- **Script**: [`../tests/audition_on_watch.py`](../tests/audition_on_watch.py)
+- **Run**: `sudo systemctl stop captain-jack`, then
+  `venv/bin/python tests/audition_on_watch.py [--only 3,em-head-cock]
+  [--sides center,left,right] [--mirror] [--reps 2] [--lead-in 10]`.
+  `--list` prints each gesture's serial commands per starting side and
+  marks moves cut off at a servo limit, without touching hardware.
+  **Needs the real bird.**
+- **Expected**: each gesture and starting side announced aloud, then the
+  gesture played `--reps` times. No pass/fail - judged by eye against
+  spec 4.12's audition checklist.
+
 ### Asleep sequence, live wiring (manual, listening)
 
 - **Covers**: Asleep run the way `coordinator.py` runs it - Playback's
