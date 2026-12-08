@@ -3216,6 +3216,8 @@ Not yet run: the live-Haiku check (`tests/gesture_cue_haiku.py`, written
 the same day) and the regression rerun of `tests/voice_shutdown_haiku.py`.
 Both copies of the API key (`~/.bashrc` and `~/jack-data/jack.env`) were
 rejected with 401 "invalid x-api-key" - and they differ from each other.
+Not a fault: Chip had let the key lapse on purpose, to test the offline
+behavior, and is renewing it.
 
 ### 4.13 Pi to Arduino Serial Link
 
