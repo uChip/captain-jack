@@ -3219,6 +3219,16 @@ rejected with 401 "invalid x-api-key" - and they differ from each other.
 Not a fault: Chip had let the key lapse on purpose, to test the offline
 behavior, and is renewing it.
 
+Live-Haiku results, same day, after the key was renewed:
+`tests/gesture_cue_haiku.py --repeat 2` 26/26 well-formed (cue only ever
+first, also after a tool result; only the eight words; `MODE:`/`MEMORY:`
+intact) with apt picks (skeptical for "a bridge to sell you", surprised for
+a snake in the garden, proud for "handsomest parrot"). But no restraint:
+every line was cued, neutral ones too (8/8 - `thinking` for factual
+questions, `nod` on goodbyes), against "only when the reply calls for it".
+`tests/voice_shutdown_haiku.py --repeat 2` 30/30 - the new first line
+didn't disturb `MODE:`.
+
 ### 4.13 Pi to Arduino Serial Link
 
 **Startup head snap traced to back-to-back resets, 2026-10-15.** Chip saw
