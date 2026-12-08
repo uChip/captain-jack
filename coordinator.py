@@ -98,7 +98,7 @@ import numpy as np
 import serial_link
 from capture import Capture
 from listener import HOLDOFF_S, Listener
-from motion import MAX_TURN_DEG, Motion
+from motion import MAX_TURN_DEG, Motion, cue_gestures, load_catalog
 from home import Home
 from orchestrate import MEMORY_DIR, TEMPLATE_DIR, household_names, live_memory_dir, stream_turn
 from doa import DoaTracker
@@ -234,6 +234,8 @@ class Coordinator:
         self._shutdown_asked = False  # last reply asked a recognized voice "shut down - are ye sure?"
         self._reply = 0              # counts replies, to tag their sentences
         self._first_tag = None       # first and last sentence of the reply being spoken
+        self._gesture = None         # (cue, sentence tag to start on, speaker angle) - spec 4.12
+        self._known_cues = set(cue_gestures(load_catalog()))
         self._last_tag = None        # (reply, len(sentences) - 1) - only known once fully streamed
         self._sentences_finished = 0  # how many of the CURRENT reply's sentences have played, see _finish_reply
         self._last_sentence_dac_time = 0.0  # dac_time of the most recent one, for _finish_reply's race catch-up
@@ -303,6 +305,14 @@ class Coordinator:
             if tag == self._first_tag:
                 self._hold_head(False)   # mic just closed - Jack may move while he talks
                 self.events.put(("reply_started", time.monotonic()))
+            if self._gesture and tag == self._gesture[1]:
+                # The cued gesture starts with the sentence it came before
+                # (spec 4.12). Called here, on the Playback thread: the
+                # main thread may still be inside stream_turn().
+                cue, _, toward = self._gesture
+                self._gesture = None
+                line = self.motion.play_cue(cue, toward) if self.motion else f"{cue} (no motion)"
+                self.out(f"  [gesture] {line}")
         else:
             # Reopen the mic once a *whole* self-contained thing is done
             # playing - any single-tag item (a wav filename, LISTEN_TAG) is
@@ -507,6 +517,7 @@ class Coordinator:
         self._reply += 1
         self._first_tag = None
         self._last_tag = None
+        self._gesture = None
         self._sentences_finished = 0
         self.deadline = None
         return self._reply
@@ -712,6 +723,19 @@ class Coordinator:
 
         reply = self._begin_reply()
         n = 0
+        toward = angle if angle is not None else early
+
+        def on_cue(cue, placed):
+            # Haiku's GESTURE: line (spec 4.12). Only a known cue at the
+            # start of a stretch of speech plays, on that stretch's first
+            # sentence (the next one queued); anything else is journaled
+            # on its own marked line, for the journal review.
+            if not placed:
+                self.out(f'  [gesture] misplaced "{cue}" - not played')
+            elif cue not in self._known_cues:
+                self.out(f'  [gesture] unknown cue "{cue}" - not played')
+            else:
+                self._gesture = (cue, (reply, n), toward)
 
         def on_sentence(sentence):
             # A long first sentence is spoken in two pieces so Jack starts
@@ -725,7 +749,7 @@ class Coordinator:
         start = time.monotonic()
         try:
             turn = stream_turn(self.client, self.history, voice_note(heard.text, match), on_sentence,
-                               self.memory_dir, home=self.home)
+                               self.memory_dir, home=self.home, on_cue=on_cue)
         except anthropic.APIError as e:
             self.out(f"  [error reaching Haiku: {e}]")
             self._finish_reply(reply, n)

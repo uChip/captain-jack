@@ -96,6 +96,24 @@ def load_system_prompt(memory_dir: Path = MEMORY_DIR) -> str:
 
 
 FENCE_RE = re.compile(r"^```\w*$")
+# A reply-cued gesture (spec 4.12): an optional first line, `GESTURE: <cue>`.
+GESTURE_PREFIX = "gesture:"
+GESTURE_LINE_RE = re.compile(r"^[ \t]*GESTURE:(.*)(?:\n|$)", re.IGNORECASE | re.MULTILINE)
+
+
+def parse_cue(raw: str) -> str | None:
+    """The cue word from a GESTURE line's text after the colon, lowercased;
+    None for an empty one or NONE (no gesture - not worth logging)."""
+    cue = raw.strip().strip(".!*`'\"").strip().lower()
+    return None if cue in ("", "none") else cue
+
+
+def split_gesture_lines(reply: str) -> tuple[str, list[str]]:
+    """Remove every GESTURE: line from a whole reply; return the rest and
+    the cues found, in order. Done before split_tags(), so a GESTURE line
+    Haiku puts at the very end can't hide the MEMORY: line from it."""
+    cues = [c for c in (parse_cue(m.group(1)) for m in GESTURE_LINE_RE.finditer(reply)) if c]
+    return GESTURE_LINE_RE.sub("", reply), cues
 
 
 def split_memory_line(reply: str) -> tuple[str, str | None]:
@@ -319,6 +337,12 @@ class SpeechStreamer:
     second paragraph). Only the first few characters of each new line
     are held back, until they rule a tag in or out.
 
+    A `GESTURE: <cue>` line (spec 4.12) is read off and never spoken.
+    on_cue(cue, placed) is called for each: placed is True for the first
+    one at the start of a stretch of speech - the reply's start, or after
+    flush() (a tool call) - and False for any other (misplaced: logged,
+    not played). Unlike MODE:/MEMORY:, it never ends the speech.
+
     on_sentence(text) is called once per sentence, in order, as soon as
     each is ready. finish() must be called once after the stream ends,
     in case a malformed reply (e.g. an old-style one with no tags at
@@ -334,8 +358,11 @@ class SpeechStreamer:
 
     TAG_STARTS = ("mode:", "memory:", "```")
 
-    def __init__(self, on_sentence):
+    def __init__(self, on_sentence, on_cue=None):
         self.on_sentence = on_sentence
+        self.on_cue = on_cue
+        self._stretch_open = True   # no prose yet in this stretch of speech
+        self._stretch_cued = False  # this stretch already had its gesture
         self._pending = ""  # streamed text not yet sorted into prose vs. tag
         self._in_line = False  # inside a line already known to be prose
         self._text = ""     # prose not yet searched for a sentence boundary
@@ -361,10 +388,18 @@ class SpeechStreamer:
                     self._drain(final=True)
                     self.done = True
                     return
-                if not head or any(t.startswith(low) for t in self.TAG_STARTS):
+                if low.startswith(GESTURE_PREFIX):
+                    line, nl, rest = head.partition("\n")
+                    if not nl:
+                        break  # wait for the whole line
+                    self._cue(line)
+                    self._pending = rest
+                    continue
+                if not head or any(t.startswith(low) for t in self.TAG_STARTS + (GESTURE_PREFIX,)):
                     break  # too little of this line yet to tell
                 self._pending = head
                 self._in_line = True
+                self._stretch_open = False
         self._drain(final=False)
 
     def flush(self):
@@ -376,10 +411,15 @@ class SpeechStreamer:
             return
         self.feed("\n")
         self._drain(final=True)
+        self._stretch_open = True   # what follows the tool result starts a new stretch
+        self._stretch_cued = False
 
     def finish(self):
         """Call once after the stream ends - a no-op unless feed() never
         saw a tag line at all (a malformed/tagless reply)."""
+        if not self.done and self._pending.lstrip().lower().startswith(GESTURE_PREFIX):
+            self._cue(self._pending)   # a GESTURE line with nothing after it
+            self._pending = ""
         if not self.done and not any(
             self._pending.lstrip().lower().startswith(t) for t in self.TAG_STARTS
         ):
@@ -388,6 +428,16 @@ class SpeechStreamer:
         if not self.done:
             self._drain(final=True)
             self.done = True
+
+    def _cue(self, line: str):
+        cue = parse_cue(line.split(":", 1)[1])
+        if cue is None:
+            return
+        placed = self._stretch_open and not self._stretch_cued
+        if placed:
+            self._stretch_cued = True
+        if self.on_cue:
+            self.on_cue(cue, placed)
 
     def _drain(self, final: bool):
         while True:
@@ -414,13 +464,14 @@ class SpeechStreamer:
 
 
 def get_reply_stream(
-    client: anthropic.Anthropic, history: list[dict], on_sentence, memory_dir: Path = MEMORY_DIR
+    client: anthropic.Anthropic, history: list[dict], on_sentence, memory_dir: Path = MEMORY_DIR,
+    on_cue=None,
 ) -> str:
     """Like get_reply(), but calls on_sentence(text) for each spoken
     sentence as soon as it's streamed in, via SpeechStreamer. Returns the
     full raw reply (tags included), same as get_reply() - split_tags()
     still happens in stream_turn(), same as take_turn()."""
-    streamer = SpeechStreamer(on_sentence)
+    streamer = SpeechStreamer(on_sentence, on_cue)
     with client.messages.stream(
         model=MODEL,
         max_tokens=MAX_TOKENS,
@@ -434,7 +485,7 @@ def get_reply_stream(
     return reply
 
 
-def _tool_turn(client, history, memory_dir, home, on_sentence=None) -> str:
+def _tool_turn(client, history, memory_dir, home, on_sentence=None, on_cue=None) -> str:
     """The turn's Haiku call(s) with home-automation tools available:
     call Haiku; while it asks for tools, run them through home.run_tool()
     (which enforces the allowlist) and call again with the results.
@@ -444,7 +495,7 @@ def _tool_turn(client, history, memory_dir, home, on_sentence=None) -> str:
     so split_tags() works on it unchanged."""
     system = load_system_prompt(memory_dir) + home.prompt_section()
     tools = home.tools()
-    streamer = SpeechStreamer(on_sentence) if on_sentence else None
+    streamer = SpeechStreamer(on_sentence, on_cue) if on_sentence else None
     texts = []
     for _ in range(MAX_TOOL_ROUNDS):
         params = dict(model=MODEL, max_tokens=MAX_TOKENS, system=system,
@@ -474,7 +525,7 @@ def _tool_turn(client, history, memory_dir, home, on_sentence=None) -> str:
     return "\n".join(t for t in texts if t)
 
 
-def _home_turn(client, history, user_text, memory_dir, home, on_sentence=None) -> "Turn":
+def _home_turn(client, history, user_text, memory_dir, home, on_sentence=None, on_cue=None) -> "Turn":
     """take_turn()/stream_turn() with tools. On an API error, history is
     rolled back to before the user's message, same as without tools -
     though any device already switched stays switched."""
@@ -482,7 +533,7 @@ def _home_turn(client, history, user_text, memory_dir, home, on_sentence=None) -
     start = len(history)
     history.append({"role": "user", "content": user_text})
     try:
-        reply = _tool_turn(client, history, memory_dir, home, on_sentence)
+        reply = _tool_turn(client, history, memory_dir, home, on_sentence, on_cue)
     except anthropic.APIError:
         del history[start:]
         raise
@@ -495,11 +546,13 @@ class Turn:
     saved: str | None       # "section: fact" if a memory was saved, else None
     mode: str | None        # "END_SESSION", "NAP", "SHUTDOWN_ASK" or "SHUTDOWN" if signaled, else None
     memory_note: str = ""   # why nothing was saved, for the journal - temporary, see _finish_turn()
+    gesture: str | None = None   # the reply's first GESTURE: cue, if any (spec 4.12)
 
 
 def _finish_turn(reply: str, memory_dir: Path) -> Turn:
     """Shared tail of take_turn()/stream_turn(): split off and save any
     proposed memory, once the full reply (and history) is in hand."""
+    reply, cues = split_gesture_lines(reply)
     spoken, raw_memory, mode = split_tags(reply)
     if mode == "NONE":
         mode = None
@@ -517,7 +570,7 @@ def _finish_turn(reply: str, memory_dir: Path) -> Turn:
                 label = f"{section}:{name}" if name else section
                 saved = f"{label}: {fact}"
                 note = ""
-    return Turn(spoken, saved, mode, note)
+    return Turn(spoken, saved, mode, note, cues[0] if cues else None)
 
 
 def take_turn(
@@ -544,7 +597,7 @@ def take_turn(
 
 def stream_turn(
     client: anthropic.Anthropic, history: list[dict], user_text: str, on_sentence, memory_dir: Path = MEMORY_DIR,
-    home=None,
+    home=None, on_cue=None,
 ) -> Turn:
     """Like take_turn(), but speaks the reply as it streams in rather
     than waiting for Haiku to finish it first - cuts the delay to first
@@ -554,13 +607,14 @@ def stream_turn(
     typically well before the trailing MODE:/MEMORY: tags (let alone the
     rest of a longer reply) have finished streaming in. Everything else
     - history, tag parsing, memory saving, home tools - is identical to
-    take_turn().
+    take_turn(). on_cue(cue, placed) gets each GESTURE: line, as
+    SpeechStreamer describes.
     """
     if home is not None:
-        return _home_turn(client, history, user_text, memory_dir, home, on_sentence)
+        return _home_turn(client, history, user_text, memory_dir, home, on_sentence, on_cue)
     history.append({"role": "user", "content": user_text})
     try:
-        reply = get_reply_stream(client, history, on_sentence, memory_dir)
+        reply = get_reply_stream(client, history, on_sentence, memory_dir, on_cue)
     except anthropic.APIError:
         history.pop()
         raise
@@ -597,6 +651,8 @@ def main():
             continue
 
         print(f"Jack: {turn.spoken}")
+        if turn.gesture:
+            print(f"  [gesture: {turn.gesture}]")
         if turn.saved:
             print(f"  [memory saved - {turn.saved}]")
 

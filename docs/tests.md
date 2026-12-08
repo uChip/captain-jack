@@ -545,6 +545,23 @@ when it was last confirmed passing.
   it's wired), and the power-off itself (exit 42 -> the systemd service,
   step 5).
 
+### Reply-cued gestures
+
+- **Covers**: spec 4.12's reply-cued On Watch gestures (built 2026-12-08):
+  `SpeechStreamer` reading a leading `GESTURE: <cue>` line off (placed,
+  misplaced, `NONE`, tool-turn stretches, any chunk size), whole-reply
+  stripping that keeps `MODE:`/`MEMORY:` intact, Motion picking a cue's
+  gesture (no repeats, head only, `mirror: toward|away` from the speaker's
+  side, left when centered), `play_cue()` layering on the baseline and
+  skipping while another one-shot runs, the ambient sway yielding to
+  one-shots, and the catalog's cues matching `identity.md`'s list. The
+  Coordinator side (cue to Motion when the first sentence starts, unknown
+  and misplaced cues journaled) is `check_gesture_cue` in
+  `tests/test_coordinator.py`.
+- **Script**: [`../tests/test_gesture_cues.py`](../tests/test_gesture_cues.py)
+- **Run**: `venv/bin/python tests/test_gesture_cues.py`
+- **Expected**: `PASS: ...`. No hardware, no API.
+
 ### Streamed Haiku replies
 
 - **Covers**: [Conversation Orchestrator](specification.md#43-conversation-orchestrator)'s

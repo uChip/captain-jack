@@ -28,9 +28,9 @@ the new mode at the top of its next loop iteration (gestures already in
 flight finish first - preemption is still undesigned, Open Issues issue
 24, same as it is for exercise_hardware.py).
 
-On Watch's excursions are meant to be triggered by conversation content/
-DoA/emotion (spec 4.10), not implemented yet - On Watch currently runs
-ambient motion only. Facing the speaker: the Coordinator calls
+On Watch runs ambient motion, plus reply-cued gestures: the Coordinator
+calls play_cue() with the cue Haiku put on the reply's first line, when
+that reply starts playing (spec 4.12). Facing the speaker: the Coordinator calls
 turn_toward() once per utterance with doa.py's direction, which moves
 the baseline yaw - so every later gesture, the squawk tilt included,
 plays facing that way - until the next utterance or the end of the
@@ -68,6 +68,14 @@ MAX_TURN_DEG = 50   # furthest the head turns from center (yaw allows ~60-70)
 TURN_MS = 600       # one smooth move; matches the squawk's lead-in silence
 SIDE_DEG = 20       # the squawk cocks toward a speaker at least this far off center
 
+# play_cue() - reply-cued On Watch gestures (spec 4.12, built 2026-12-08).
+# A gesture with `mirror: toward|away` in the catalog plays on the side
+# chosen from the speaker's direction; with no clear side (speaker within
+# SIDE_DEG of center, or DoA unsure) it goes to his left - Chip's call at
+# the 2026-12-08 audition for both curious tilt and skeptical lean, the
+# side with the full roll range.
+CENTERED_SIDE = "left"
+
 
 def load_catalog() -> dict:
     return yaml.safe_load(CATALOG_PATH.read_text())
@@ -87,6 +95,46 @@ def find_gesture_anywhere(catalog, gesture_id):
             if g["id"] == gesture_id:
                 return g
     raise KeyError(f"no gesture {gesture_id!r} in wav_paired or any mode library")
+
+
+def cue_gestures(catalog) -> dict:
+    """The On Watch gestures that carry a reply cue, as {cue: [gesture, ...]}."""
+    cues = {}
+    for g in catalog["on_watch"]:
+        if "cue" in g:
+            cues.setdefault(g["cue"], []).append(g)
+    return cues
+
+
+def speaker_side(toward):
+    """'left'/'right' if the speaker (an angle as for turn_toward(), + = his
+    right) is at least SIDE_DEG off center, else None."""
+    if toward is None or abs(toward) < SIDE_DEG:
+        return None
+    return "right" if toward > 0 else "left"
+
+
+def written_side(moves):
+    """Which way a gesture tips as written: its first roll ('right' for + dr)."""
+    for m in moves:
+        if m.get("dr"):
+            return "right" if m["dr"] > 0 else "left"
+    return None
+
+
+def wanted_side(mirror, toward):
+    """The side a `mirror: toward|away` gesture should tip to."""
+    side = speaker_side(toward)
+    if side is None:
+        return CENTERED_SIDE
+    if mirror == "away":
+        return "left" if side == "right" else "right"
+    return side
+
+
+def mirrored(moves):
+    """Roll and yaw flipped - the same gesture on the other side."""
+    return [{**m, **{k: -m[k] for k in ("dr", "dy") if k in m}} for m in moves]
 
 
 def clamp(value, lo, hi):
@@ -145,6 +193,8 @@ class Motion:
         self._settle_context = None
         self.holding = False   # see hold()
         self._one_shot = threading.Lock()   # held while squawk_tilt() runs - see _run()
+        self._cues = cue_gestures(self.catalog)
+        self._last_cued = None
 
     def set_mode(self, mode):
         self._settle_pending = False   # a later transition cancels an unplayed settle
@@ -232,6 +282,52 @@ class Motion:
 
         threading.Thread(target=run, name="stretch", daemon=True).start()
 
+    def knows_cue(self, cue) -> bool:
+        return cue in self._cues
+
+    def pick_cued(self, cue, toward=None):
+        """Choose the gesture for a reply cue: (gesture id, moves, mirrored),
+        or None for a cue not in the catalog. Where a cue has several
+        gestures, one at random, never the same one twice running. Head
+        only - beak-sync owns the beak while Jack talks (spec 4.12)."""
+        choices = self._cues.get(cue)
+        if not choices:
+            return None
+        pick = random.choice([g for g in choices if g["id"] != self._last_cued] or choices)
+        self._last_cued = pick["id"]
+        moves = [{k: v for k, v in m.items() if k != "beak"} for m in pick["moves"]]
+        flip = False
+        if pick.get("mirror") in ("toward", "away"):
+            flip = written_side(moves) not in (None, wanted_side(pick["mirror"], toward))
+            if flip:
+                moves = mirrored(moves)
+        return pick["id"], moves, flip
+
+    def play_cue(self, cue, toward=None) -> str:
+        """Play a reply-cued gesture now (spec 4.12) as a one-shot, like
+        squawk_tilt(), relative to the current baseline - so it layers on
+        any turn toward the speaker already made. toward is the speaker's
+        angle, for `mirror:` gestures. Returns a line for the journal."""
+        picked = self.pick_cued(cue, toward)
+        if picked is None:
+            return f'unknown cue "{cue}" - not played'
+        gesture_id, moves, flip = picked
+        if not self._one_shot.acquire(blocking=False):
+            return f"{cue} -> {gesture_id} - skipped, another one-shot running"
+
+        def run():
+            try:
+                for move in moves:
+                    if self._stop.is_set():
+                        return
+                    self._send(resolve_move(move, self.baseline))
+                    time.sleep(move["wait_ms"] / 1000.0)
+            finally:
+                self._one_shot.release()
+
+        threading.Thread(target=run, name="cued-gesture", daemon=True).start()
+        return f"{cue} -> {gesture_id}{' (mirrored)' if flip else ''}"
+
     def fall_asleep(self, context=None):
         """Enter Asleep, settling in first (spec 4.10, "On entering
         Asleep"). context names how sleep was entered, picking the wav
@@ -267,7 +363,11 @@ class Motion:
 
     def play_gesture(self, gesture):
         for move in gesture["moves"]:
-            if self.holding:
+            # A one-shot (squawk tilt, cued gesture, stretch) owns the head
+            # while it runs: stop here rather than send a move over it. The
+            # ambient sway's moves are 2.5s apart, so checking only between
+            # whole gestures (_run) let one land mid-one-shot (2026-12-08).
+            if self.holding or self._one_shot.locked():
                 return
             self._send(resolve_move(move, self.baseline))
             time.sleep(move["wait_ms"] / 1000.0)
@@ -311,7 +411,8 @@ class Motion:
     def _step_on_watch(self):
         ambient = find_gesture(self.catalog, "on_watch", self.catalog["ambient"]["on_watch"])
         self.play_gesture(ambient)
-        # Content/DoA/emotion-triggered excursions: not implemented yet (spec 4.10).
+        # Reply-cued gestures arrive as one-shots (play_cue()); DoA- or
+        # emotion-triggered excursions of Motion's own: not implemented.
 
     def _step_off_watch(self):
         lib = "off_watch"

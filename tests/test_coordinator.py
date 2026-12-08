@@ -226,6 +226,10 @@ class FakeMotion:
         self.calls.append(("turn_toward", angle))
         self.facing = max(-50, min(50, angle))
 
+    def play_cue(self, cue, toward=None):
+        self.calls.append(("play_cue", cue, toward))
+        return f"{cue} -> fake"
+
 
 def check_asleep_entry_context():
     """Each way into Asleep tells Motion which settle-in line to play
@@ -866,6 +870,45 @@ def check_long_press():
     return errors
 
 
+def check_gesture_cue():
+    """A leading GESTURE: line (spec 4.12) is never spoken or printed as
+    speech; the cue goes to Motion, with the speaker's angle, when the
+    reply's first sentence starts playing - once, not on later sentences.
+    Unknown and misplaced cues are journaled on a marked line, not played."""
+    errors = []
+    cases = [
+        ("GESTURE: nod\nAye, a fine fox that be, Captain! Quick as a cannonball.\nMODE: NONE\nMEMORY: NONE",
+         [("play_cue", "nod", -40)], "[gesture] nod -> fake"),
+        ("GESTURE: wink\nAye, a fine fox that be, Captain!\nMODE: NONE\nMEMORY: NONE",
+         [], '[gesture] unknown cue "wink" - not played'),
+        ("Aye, a fine fox that be, Captain!\nGESTURE: nod\nQuick as a cannonball.\nMODE: NONE\nMEMORY: NONE",
+         [], '[gesture] misplaced "nod" - not played'),
+    ]
+    for reply, want_calls, want_line in cases:
+        out = []
+        coord = coordinator.Coordinator(coordinator.scratch_memory_copy(), client=FakeClient(reply),
+                                         out=out.append, doa=FakeDoa(-40), filler=False)
+        coord.motion = FakeMotion()
+        coord.start_session()
+        coord.handle_utterance(load_clip())
+        if any(c[0] == "play_cue" for c in coord.motion.calls):
+            errors.append(f"cue played before the reply started playing: {reply[:25]!r}")
+        for i in range(2):
+            coord._on_playback("started", (coord._reply, i), 0.0)
+        calls = [c for c in coord.motion.calls if c[0] == "play_cue"]
+        if calls != want_calls:
+            errors.append(f"{reply[:25]!r}: Motion got {calls!r}, want {want_calls!r}")
+        if not any(want_line in line for line in out):
+            errors.append(f"{reply[:25]!r}: no {want_line!r} line in {out!r}")
+        jack = [line for line in out if line.startswith("Jack:")]
+        if not jack or "GESTURE" in jack[0]:
+            errors.append(f"GESTURE line reached Jack's printed reply: {jack!r}")
+        queued = " ".join(item[0] for item in list(coord.tts._queue.queue) if item)
+        if "GESTURE" in queued or "nod" in queued.lower():
+            errors.append(f"GESTURE line reached TTS: {queued!r}")
+    return errors
+
+
 def check_live():
     scratch = coordinator.scratch_memory_copy()
     out = []
@@ -886,7 +929,7 @@ if __name__ == "__main__":
               + check_no_hold() + check_filler() + check_first_sentence_split()
               + check_speaker_id() + check_face_speaker() + check_early_turn()
               + check_turn_back_on_noise() + check_long_press() + check_voice_shutdown()
-              + check_boot_greeting() + check_offline_line())
+              + check_boot_greeting() + check_offline_line() + check_gesture_cue())
     live = "--live" in sys.argv[1:]
     if live and not errors:
         errors = check_live()
@@ -904,5 +947,5 @@ if __name__ == "__main__":
           "the mic is open, and a rotating squawk filler plays the moment an utterance ends, and a long first sentence is split in two, "
           "and Haiku gets a [voice: Name] note for a confident voice match, [voice: unknown] otherwise, "
           "and the head turns toward each utterance's speaker (DoA) before the squawk, "
-          "and turns early, mid-utterance, by at most 50 degrees, and turns back when STT rejects the line (not for a known voice), and a long press of the shutdown button cuts Jack off, plays the farewell and stops, and voice shutdown needs a recognized voice and a yes right after Jack asks, and --boot starts Asleep (silent stretch) in quiet hours or unsynced, otherwise Off Watch with a quiet squawk and stretch, and an unreachable Haiku gets the offline line, not silence"
+          "and turns early, mid-utterance, by at most 50 degrees, and turns back when STT rejects the line (not for a known voice), and a long press of the shutdown button cuts Jack off, plays the farewell and stops, and voice shutdown needs a recognized voice and a yes right after Jack asks, and --boot starts Asleep (silent stretch) in quiet hours or unsynced, otherwise Off Watch with a quiet squawk and stretch, and an unreachable Haiku gets the offline line, not silence, and a reply's GESTURE: cue reaches Motion as its first sentence starts (unknown/misplaced cues journaled, never spoken)"
           + (", live Haiku replied" if live else ""))
