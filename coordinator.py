@@ -35,7 +35,7 @@ Run (in its own terminal - it reads the keyboard):
                                    [--scratch-memory] [--wake-after SECONDS]
                                    [--save DIR] [--port /dev/ttyUSB0] [--dry-run]
                                    [--hold] [--no-filler] [--no-home] [--no-speaker-id]
-                                   [--no-doa] [--no-button] [--boot]
+                                   [--no-doa] [--no-button] [--no-key-check] [--boot]
 --scratch-memory runs against a temporary copy of memory/, so test
 conversations can't add facts to the real memory.md. --wake-after wakes
 Jack automatically that many seconds after starting, for runs with no
@@ -62,6 +62,9 @@ off anyway if nobody is enrolled or the model file is missing.
 --no-doa keeps the head facing front: by default, with --port, Jack turns
 toward whoever just spoke, once per utterance (doa.py's DoaTracker,
 Motion.turn_toward(), spec 4.9), and the squawk cocks toward them.
+--no-key-check skips checking the API key at startup and daily at 10:00
+(apicheck.py, spec 4.17): by default a rejected key or an empty account is
+journaled as an [api] line and, in Off Watch outside quiet hours, said aloud.
 --no-home leaves out the home-automation tools (home.py), so nothing in
 the house can be switched - by default Jack can control the devices
 marked in docs/home-automation-device-list.csv.
@@ -93,6 +96,8 @@ import wave
 from pathlib import Path
 
 import anthropic
+
+import apicheck
 import numpy as np
 
 import serial_link
@@ -119,6 +124,14 @@ DIDNT_CATCH = "Arr, didn't catch that over the wind. Say again?"
 # character instead of going silent (CLAUDE.md item 11). Spoken by local
 # TTS, so it needs no network itself.
 OFFLINE_LINE = "Arr, I can't reach the mainland just now. Try me again in a bit."
+# Haiku refused for good, not a blip (apicheck.classify, Chip 2026-12-08):
+# retrying won't help, so say who has to act. Spoken after a failed turn, and
+# by the key check in Off Watch outside quiet hours.
+KEY_LINE = "Arr, the harbor master's refused me papers. Tell Chip me key needs seeing to."
+CREDIT_LINE = "Blimey, me purse be empty, not a coin left to pay me way. Tell Chip to top up me account."
+API_LINES = {"key": KEY_LINE, "credit": CREDIT_LINE}
+API_FLAGS = {"key": "KEY REJECTED", "credit": "OUT OF CREDIT"}
+API_TAG = "api line"   # a standalone clip: the mic reopens after it
 
 # Boot greeting (--boot, CLAUDE.md item 11, Chip 2026-11-09): started by the
 # service, Jack comes up Asleep with a silent stretch in quiet hours
@@ -211,6 +224,8 @@ class Coordinator:
         if doa:
             doa.on_early = self._on_early_turn
         self.client = client or anthropic.Anthropic()
+        self.api_state = "ok"      # last known: "ok", "key", "credit" (apicheck)
+        self.key_watch = None      # apicheck.KeyWatch, set by main() unless --no-key-check
         prompt = names_prompt(household_names(self.memory_dir))
         self.stt = STT(model, prompt) if model else STT(prompt=prompt)
         self.out = out
@@ -374,6 +389,8 @@ class Coordinator:
         self.tts.start()
         if self.button:
             self.button.start()
+        if self.key_watch:
+            self.key_watch.start()
         try:
             while True:
                 timeout = None
@@ -386,6 +403,8 @@ class Coordinator:
                     continue
                 self._handle_event(kind, data)
         finally:
+            if self.key_watch:
+                self.key_watch.stop()
             if self.button:
                 self.button.stop()
             self.capture.stop()
@@ -430,6 +449,8 @@ class Coordinator:
             raise Stop(data)
         elif kind == "boot":
             self.boot_greeting(*data)
+        elif kind == "api_check":
+            self.api_checked(*data)
         # events that don't match the current mode are ignored
 
     def _apply_pending_mode(self):
@@ -499,6 +520,26 @@ class Coordinator:
         if self.motion:
             self.motion.stretch()
         self.out(f"[Off Watch - booted. {self.wake_hint}]")
+
+    def api_checked(self, kind, detail, hour=None):
+        """A key check's result (apicheck.KeyWatch: at startup, then daily).
+        A rejected key or empty account goes to the journal every time, and
+        is said aloud only in Off Watch outside quiet hours - never waking
+        anyone, never cutting into a conversation (where the next turn says
+        it anyway). A network failure here proves nothing about the key."""
+        hour = datetime.now().hour if hour is None else hour
+        if kind in API_FLAGS:
+            self.api_state = kind
+            self.out(f"[api] {API_FLAGS[kind]} {detail} (key check)")
+            if self.mode == "off_watch" and not in_quiet_hours(hour) and not self._shutting_down:
+                self.out(f"Jack: {API_LINES[kind]}")
+                self.tts.say(API_LINES[kind], API_TAG)
+        elif kind == "ok":
+            if self.api_state != "ok":
+                self.out("[api] key accepted again (key check)")
+            self.api_state = "ok"
+        else:
+            self.out(f"[api] key check couldn't reach Anthropic: {detail}")
 
     def start_nap(self, why, context=None):
         """context picks the settle-in line (spec 4.10): "goodnight_phrase",
@@ -751,11 +792,17 @@ class Coordinator:
             turn = stream_turn(self.client, self.history, voice_note(heard.text, match), on_sentence,
                                self.memory_dir, home=self.home, on_cue=on_cue)
         except anthropic.APIError as e:
-            self.out(f"  [error reaching Haiku: {e}]")
+            kind = apicheck.classify(e)
+            if kind in API_FLAGS:
+                self.api_state = kind
+                self.out(f"  [api] {API_FLAGS[kind]} {apicheck.describe(e)}")
+            else:
+                self.out(f"  [error reaching Haiku: {e}]")
             self._finish_reply(reply, n)
             if n == 0:   # nothing spoken yet: say why, rather than go silent
-                self.out(f"Jack: {OFFLINE_LINE}")
-                self.speak(OFFLINE_LINE)
+                line = API_LINES.get(kind, OFFLINE_LINE)
+                self.out(f"Jack: {line}")
+                self.speak(line)
             return
         self.out(f"Jack: {turn.spoken}   [haiku {time.monotonic() - start:.2f}s]")
         if turn.saved:
@@ -881,6 +928,9 @@ def main():
     if "--no-home" not in args:
         coord.home = Home(log=coord.out)
         coord.home.warm_up()
+    if "--no-key-check" not in args:
+        coord.key_watch = apicheck.KeyWatch(
+            coord.client, lambda kind, detail: coord.events.put(("api_check", (kind, detail))))
 
     def keyboard():
         for line in sys.stdin:

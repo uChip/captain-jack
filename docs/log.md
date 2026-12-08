@@ -3360,6 +3360,25 @@ snapshots can't cover. Choices:
   terminal and `restrict` refuses it. Harmless (data arrived), fixed with
   `ssh -T`. The task must be registered from PowerShell, not cmd.
 
+
+**API key problems, 2026-12-08.** Chip let Jack's key expire on purpose to
+see how he behaves: every failure got `OFFLINE_LINE` ("try me again in a
+bit"), misleading for a dead key - retrying never helps, and nobody hears
+that Chip must act. Options weighed: distinct lines per failure kind, a
+marked journal line, a startup check, a daily re-check, an expiry-date
+warning from `jack.env`, a sulky head posture, a phone notification.
+Chosen (Chip): the first four. Not the expiry warning - Anthropic already
+emails before a key expires, and this is the in-persona backup; not the
+phone message - an outside service carrying household information.
+Built the same day (`apicheck.py`, `tests/test_apicheck.py`): the check
+uses the model-list call, which costs nothing and fails with the same 401
+a reply would; confirmed against the live API with the good key (ok) and
+a made-up one (key). The check speaks only in Off Watch outside quiet
+hours, so it never wakes anyone or cuts into a conversation - there the
+failing turn itself says the line. The daily re-check is at 10:00, a
+fixed time outside quiet hours when people are about, rather than every
+24 hours from boot, which could always fall at night.
+
 ### 4.16 Runtime Integration (End-to-End Turn)
 
 **Designed 2026-09-25**: the "interconnection" session planned at the

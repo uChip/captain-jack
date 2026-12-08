@@ -900,6 +900,9 @@ worked in parallel if priorities change.
       with a battery fitted.
     - Internet down at boot or later: Jack should still run and say so
       in character, not crash-loop.
+      A rejected key or empty account is told apart and named in
+      character ("Tell Chip me key needs seeing to"), with a key check
+      at startup and daily at 10:00 (`apicheck.py`, Chip 2026-12-08).
 12. Audition every motion definition for fine tuning (Chip, 2026-10-21) -
     **sequenced last, after all major functionality is working** - except
     the 11 On Watch gestures with reply cues, brought forward ahead of

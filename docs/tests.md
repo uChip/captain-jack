@@ -545,6 +545,18 @@ when it was last confirmed passing.
   it's wired), and the power-off itself (exit 42 -> the systemd service,
   step 5).
 
+### API key problems
+
+- **Covers**: `apicheck.py` (spec 4.17, 2026-12-08): 401/403 vs. empty
+  account vs. transient failures told apart; a failed turn speaks
+  `KEY_LINE`/`CREDIT_LINE` with a marked `[api]` journal line (network
+  failures keep `OFFLINE_LINE`); the startup/daily key check journals a
+  bad key always, speaks it only in Off Watch outside quiet hours, and
+  journals recovery.
+- **Script**: [`../tests/test_apicheck.py`](../tests/test_apicheck.py)
+- **Run**: `venv/bin/python tests/test_apicheck.py`
+- **Expected**: `PASS: ...`. No hardware, no API.
+
 ### Gesture cues with live Haiku
 
 - **Covers**: Haiku's use of the `GESTURE:` line through the real prompt:

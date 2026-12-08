@@ -2456,6 +2456,18 @@ starts Jack (`deploy/captain-jack.service`, user `chips`). Pieces:
   STT and TTS are all local); a turn whose Haiku call fails with nothing
   yet spoken gets an in-character line (`OFFLINE_LINE`) instead of
   silence.
+- **API key rejected or account empty** (Chip, 2026-12-08; `apicheck.py`):
+  told apart from a network blip, since retrying can't fix them.
+  `apicheck.classify()`: 401/403 = key, a 400 about the credit balance =
+  credit, all else transient. A failed turn then says `KEY_LINE` ("...
+  Tell Chip me key needs seeing to") or `CREDIT_LINE` instead of
+  `OFFLINE_LINE`, and journals a marked `[api] KEY REJECTED` / `[api] OUT
+  OF CREDIT` line. `KeyWatch` also checks the key at startup and daily at
+  10:00 (the model-list call - free, fails the same way): a bad result is
+  journaled every time and said aloud only in Off Watch outside quiet
+  hours; a network failure there says nothing; a later good result is
+  journaled as recovered. `--no-key-check` turns the watch off. An
+  in-persona backup to Anthropic's own expiry emails.
 - **Dev mode**: `sudo systemctl stop captain-jack` (Jack holds the audio
   device and serial port exclusively, so every dev tool needs him
   stopped); `touch ~/jack-data/dev-mode` also skips him at boot, for when
