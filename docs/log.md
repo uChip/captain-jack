@@ -2043,7 +2043,8 @@ without Playback, so they measured the gestures themselves.
 
 ### Beak flutter at midrange on the new servo
 
-**Diagnosed 2026-12-03, fix not yet built.** Since the 2026-11-07 swap to
+**Diagnosed 2026-12-03; fixed 2026-12-08 by a flexing bracket (see the
+last entry below), not the planned spring.** Since the 2026-11-07 swap to
 the K-Power WK-P0025 (plastic gears, 4.9V via a series diode, 100uF after
 the diode; see 4.9's 2026-11-07 entry), the beak flutters often during
 speech and in Asleep beak excursions. Chip, driving the Arduino by hand:
@@ -2073,6 +2074,31 @@ spring wire to sit on the beak hinge. It needs a reprinted beak, which is
 far easier than reprinting and repainting the whole head. Chip is
 reprinting the beak 2026-12-05; the wire is ordered, due in a day or two.
 The rechecks above still apply once it's fitted.
+
+2026-12-08, fixed with a flexure instead of a spring: Chip dropped the
+torsion spring. Inside the head, a bracket holds the beak pivot shaft
+during assembly (once assembled, the head itself holds the shaft). While
+trying home-wound springs, Chip saw that a spring pressing on that
+bracket made it flex. So the bracket itself became the spring: he added a
+cam to it that the beak presses on as it rotates, twisting the bracket.
+Plain, it was too stiff; a few notches cut into the bracket made it
+flexible enough. After about 36 hours of running, the flutter appears to
+be gone. No extra parts, and nothing to work loose.
+
+Material: the running bracket is PLA, chosen because it prints reliably.
+PLA is a weak choice for a flexure taking millions of cycles a year
+(brittle fatigue at the notch roots, creep that slowly lets the preload
+go, softening around 55-60C). Plan (Chip): leave the PLA bracket in as a
+life test. An ABS bracket is printed and on hand as the spare. Print a
+PETG one too the next time the printer is set up for PETG (hit or miss
+on Chip's printer, and it needs a nozzle change to go back to PLA).
+Claude's suggestion was PETG first for fatigue and creep, with nylon
+better still; ABS is a reasonable step up from PLA. A new material
+changes the stiffness (PETG and ABS are both less stiff than PLA), so
+the notches may need retuning. Signs of wear: whitening at the notch
+roots (fatigue), or the flutter slowly coming back (creep). Rounding the
+notch roots, and printing so the bend doesn't pull layers apart, help
+any material.
 
 ### Debounce-vs-throttle bug (first live test sent nothing at all)
 
