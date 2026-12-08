@@ -1817,7 +1817,10 @@ Known gaps, left for a later pass (not blocking this one):
 Every entry in [gesture-library.md](archive/gesture-library-2026-10-10.md) is translated
 into this structure — see [gesture-catalog.yaml](gesture-catalog.yaml).
 
-**On Watch gestures from the reply — designed 2026-11-13, not built.**
+**On Watch gestures from the reply — designed 2026-11-13, built 2026-12-08**
+(`orchestrate.py` `SpeechStreamer`/`split_gesture_lines()`, `coordinator.py`
+`on_cue`, `motion.py` `play_cue()`; `tests/test_gesture_cues.py`). Not yet
+watched live.
 Chip's decisions: hybrid (Haiku picks the meaning, code handles timing
 and limits), a leading tag line, and a gesture only when the reply calls
 for it. Reasoning and alternatives in log.md 4.12.
@@ -1899,7 +1902,9 @@ are large (showmanship bob +-25 pitch, negation shake +-25 yaw). Order:
    start from). Tune in the catalog; no servo-noise measurement needed,
    since they only play with the mic closed. Needs neither the amp nor
    new code.
-3. **Build** per the design above. Then rerun the live-Haiku tag checks
+3. **Build** per the design above - **built 2026-12-08** (live-Haiku
+   check `tests/gesture_cue_haiku.py` written; not yet run - the API key
+   was rejected that day). Then rerun the live-Haiku tag checks
    (`tests/voice_shutdown_haiku.py` and a new gesture-cue check) after the
    `identity.md` change, since a new leading line could disturb `MODE:` and
    `MEMORY:` placement.
@@ -1915,11 +1920,14 @@ programmatic". Two separate mechanisms:
 - **Mirroring (one gesture, either side):** Motion flips the signs of
   `dr` and `dy` at play time - no duplicate catalog entries.
   `squawk_tilt()` already does this for roll. Opt-in per gesture with a
-  `mirror: true` key; without it a gesture always plays as written (some
+  `mirror:` key naming how the side is picked - `toward` or `away` from
+  the speaker (built 2026-12-08 for reply cues; `random` not yet), left
+  when there's no clear side; without it a gesture always plays as written (some
   have a direction on purpose - `ex-look-away`/`ex-look-back` are a
   pair). The side is chosen one of two ways: **toward** something (the
   speaker's DoA side, as the squawk does - e.g. curious tilt, head cock in
-  On Watch) or **at random**, 50/50, for gestures with no reason to favor a
+  On Watch; **away** for skeptical lean, decided at the 2026-12-08
+  audition) or **at random**, 50/50, for gestures with no reason to favor a
   side (twitches, preening, snorts, Off Watch excursions). Which way each
   mirrored gesture picks is recorded in the catalog with it.
 - **Resting side (posture):** a small roll lean, perhaps a little pitch

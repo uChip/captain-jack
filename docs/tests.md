@@ -545,6 +545,18 @@ when it was last confirmed passing.
   it's wired), and the power-off itself (exit 42 -> the systemd service,
   step 5).
 
+### Gesture cues with live Haiku
+
+- **Covers**: Haiku's use of the `GESTURE:` line through the real prompt:
+  only ever first (also after a tool result, with a fake light), only the
+  eight cues, `MODE:`/`MEMORY:` undisturbed (hard checks); how often
+  feeling vs. neutral lines get a cue, and which (reported). Written
+  2026-12-08.
+- **Script**: [`../tests/gesture_cue_haiku.py`](../tests/gesture_cue_haiku.py)
+- **Run**: `venv/bin/python tests/gesture_cue_haiku.py [--repeat 2] [--show]`.
+  **Costs real API calls** (a few cents).
+- **Expected**: every reply well-formed; few neutral lines cued.
+
 ### Reply-cued gestures
 
 - **Covers**: spec 4.12's reply-cued On Watch gestures (built 2026-12-08):

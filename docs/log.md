@@ -3186,6 +3186,37 @@ too, so the edit refused to apply) while the run went ahead, so one
 "revised" run was really the original. Found when the next edit failed
 loudly; that change was redone, and the other edits checked as applied.
 
+**Reply-cued gestures built, 2026-12-08** (spec 4.12 step 3, same day as
+the audition). As designed, with these choices made while building:
+
+- The cue starts on the first sentence of the stretch it opened - the
+  reply's start, or the text after a tool result - by recording that
+  sentence's tag when the cue is read and playing it on Playback's
+  `started` event for that tag. The main thread may still be inside
+  `stream_turn()` by then, so the Playback thread calls
+  `Motion.play_cue()` directly (it only starts a thread).
+- Whole-reply stripping (`split_gesture_lines()`, before `split_tags()`)
+  removes every GESTURE line, so one Haiku puts at the very end can't
+  hide `MEMORY:` (which `split_memory_line()` finds only as the last
+  line). The text CLI prints `[gesture: <cue>]`.
+- `GESTURE: NONE` is treated as no gesture and not journaled.
+- Mirroring: a gesture's written side is its first roll; it flips when
+  that differs from the wanted side (`toward`/`away` from the speaker,
+  at least `SIDE_DEG` off center, else left). The speaker's angle is
+  the utterance's DoA reading, or the early-turn one when that's all
+  there is - the same one the squawk tilt uses.
+- Found while building, fixed: the ambient sway checked for a one-shot
+  only between whole gestures, and On Watch's sway sends a move every
+  2.5s, so a sway move could land mid-gesture and override it. Latent
+  for the squawk tilt too (never noticed live: its hold is about a
+  second). `play_gesture()` now stops before any move while a one-shot
+  holds the head; the test fails without it.
+
+Not yet run: the live-Haiku check (`tests/gesture_cue_haiku.py`, written
+the same day) and the regression rerun of `tests/voice_shutdown_haiku.py`.
+Both copies of the API key (`~/.bashrc` and `~/jack-data/jack.env`) were
+rejected with 401 "invalid x-api-key" - and they differ from each other.
+
 ### 4.13 Pi to Arduino Serial Link
 
 **Startup head snap traced to back-to-back resets, 2026-10-15.** Chip saw
