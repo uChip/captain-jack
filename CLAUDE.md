@@ -723,10 +723,12 @@ worked in parallel if priorities change.
      designed 2026-11-13 (Chip: hybrid, a leading `GESTURE: <cue>` line
      from Haiku, only when the reply calls for it; spec 4.12), not built.
      Order (Chip): new head on (item 13, done) -> audition the 11 cued gestures
-     (a slice of item 12, brought forward) -> build -> live watch. Spec
+     (done 2026-12-08, `tests/audition_on_watch.py`: head cock dropped,
+     curious tilt `mirror: toward`, skeptical lean `mirror: away`, several
+     retimed; log.md 4.12) -> build (next) -> live watch. Spec
      4.12 "Before building". Also designed the same day, opt-in and
-     decided by eye: mirrored gestures and a resting side (Asleep
-     "getting comfortable" after a snort). Audition with spec 4.12's
+     decided by eye: a resting side (Asleep "getting comfortable" after
+     a snort) - not yet auditioned. Audition with spec 4.12's
      "Audition checklist".
    - Open refinements from the live conversation runs: `identity.md`'s
      reply-length target raised from twenty to thirty words, 2026-10-12

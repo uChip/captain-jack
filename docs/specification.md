@@ -1889,7 +1889,9 @@ are large (showmanship bob +-25 pitch, negation shake +-25 yaw). Order:
    position that rubbed with the old head when turned left, and DoA turns
    reach 50 deg left. Both are also cut off at the 50 limit today, so they
    flatten; their size gets settled in step 2.
-2. **Audition the 11 cued gestures** (and mirroring/resting-side
+2. **Audition the 11 cued gestures** - **done 2026-12-08** (results in
+   the catalog and log.md 4.12; head cock dropped, curious tilt and
+   skeptical lean mirrored, `mirror: toward|away`) - (and mirroring/resting-side
    candidates, below) on the bird with the **audition checklist** below,
    Chip watching: the
    slice of work-list item 12 these depend on, brought forward. Each at

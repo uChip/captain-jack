@@ -3137,6 +3137,55 @@ would make the comment true.
 Today's beak-sync fix (4.8) set the head-only rule: anything that moves
 the beak while Jack talks fights beak-sync.
 
+**Cued gestures auditioned on the bird, 2026-12-08** (spec 4.12 "Before
+building", step 2; `tests/audition_on_watch.py`, new). One gesture per
+run, Chip watching: from rest and from a 50 deg DoA-style turn each way,
+two plays each. Running all 11 in one go was dropped up front - too much
+to keep track of by eye. Gestures with no yaw (the bobs, alert perk) ran
+from center only once that proved enough. The dry run (`--list`) found a
+limit the spec hadn't noted: pitch rests at 35 of 0-50, so a gesture has
+only 15 deg of upward room, on top of the known 17 deg of right roll.
+
+- Affirmation nod, agreement motion, negation shake, disagreement motion:
+  fine as written. The shakes lose 5-15 deg of yaw at the far end when
+  already turned 50 deg; it didn't look lopsided.
+- Curious tilt: no jolt or rub at the right roll stop (17 of the written
+  25), but better with a pause at the top: 30ms -> about 0.6s. The left
+  tilt (full 25) "looked much better". Decided: `mirror: toward` - tip
+  toward the speaker's side, since a parrot looks with the eye on that
+  side; left when the speaker is centered.
+- Head cock: "not really that different from 5", and the original
+  library gives it no other meaning ("classic parrot tilt"). Dropped
+  from the `curious` cue; catalog entry kept, unused.
+- Skeptical lean: pause added before watching (Chip), then lengthened to
+  about 1.0s ("could be even longer" at 0.6s). Decided: `mirror: away` -
+  lean and turn away from the speaker; left when centered. To the right
+  it is 3 deg short at the roll stop, which didn't show.
+- Excited bob: "definitely excited" and the servos kept up at 100ms per
+  move, but "almost too violent" - it shook the whole assembly. Stroke
+  as played (+15/-20, top cut at the limit) shortened 25%, tried
+  trimmed from the top (+6/-20) and from the bottom (+15/-11); the
+  top-trimmed one won. Roll pulses cut +-10 -> +-8 with it. Still
+  clearly excited, much less shaking.
+- Thinking sway: slower is better, no pause at the ends. Sweeps 750 ->
+  1100ms, return 300 -> 450ms; no PWM stepping at that speed (about
+  36 deg/s).
+- Showmanship bob: "very similar to excited bob" at 190ms per move;
+  slowed to 300ms, which separated them. Size left as written (top cut
+  to +15 by the pitch limit).
+- Alert perk: pause at the top 0.25 -> about 0.6s, drop back 150 ->
+  400ms (600 tried, too slow). The Off Watch twin `id-alert-perk` is
+  unchanged.
+
+`mirror:` takes a direction (`toward`/`away`) rather than the spec's
+draft `mirror: true` plus a separately recorded side - one key says both
+whether a gesture mirrors and how it picks. Motion doesn't read it yet;
+that's the build. Process slip, caught and fixed the same session: one
+alert-perk edit silently failed (its moves matched the Off Watch twin
+too, so the edit refused to apply) while the run went ahead, so one
+"revised" run was really the original. Found when the next edit failed
+loudly; that change was redone, and the other edits checked as applied.
+
 ### 4.13 Pi to Arduino Serial Link
 
 **Startup head snap traced to back-to-back resets, 2026-10-15.** Chip saw

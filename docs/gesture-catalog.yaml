@@ -243,9 +243,9 @@ on_watch:
   - id: em-thinking-sway
     name: "Thinking Sway — yaw sweep + roll modulation"
     moves:
-      - {dy: -20, dr: -10, t: 750, wait_ms: 780}
-      - {dy: 20, dr: 10, t: 750, wait_ms: 780}
-      - {dy: 0, dr: 0, t: 300, wait_ms: 330}
+      - {dy: -20, dr: -10, t: 1100, wait_ms: 1130}   # slowed from 750 (Chip, audition 2026-12-08); no pause at the ends
+      - {dy: 20, dr: 10, t: 1100, wait_ms: 1130}
+      - {dy: 0, dr: 0, t: 450, wait_ms: 480}          # was 300
 
   - id: em-affirmation-nod
     name: "Affirmation Nod — pitch nod + roll stabilization"
@@ -272,8 +272,8 @@ on_watch:
   - id: em-alert-perk
     name: "Alert Perk — sharp upward pitch lift, brief hold, settle (mirrors id-alert-perk, see header comment 'Added 2026-09-20 (second round)')"
     moves:
-      - {dp: 15, t: 150, wait_ms: 400}
-      - {dp: 0, t: 150, wait_ms: 180}
+      - {dp: 15, t: 150, wait_ms: 750}   # ~0.6s hold (was 400 = 0.25s) - Chip, audition 2026-12-08
+      - {dp: 0, t: 400, wait_ms: 430}    # slower drop (was 150; 600 tried, too slow)
 
   # --- Conversational (docs/archive/gesture-library-2026-10-10.md "Conversational Gestures") ---
 
@@ -308,10 +308,10 @@ on_watch:
   - id: ex-showmanship-bob
     name: "Showmanship Bob — exaggerated pitch bob + roll"
     moves:
-      - {dp: 25, dr: 15, t: 190, wait_ms: 220}
-      - {dp: -25, dr: -15, t: 190, wait_ms: 220}
-      - {dp: 25, dr: 15, t: 190, wait_ms: 220}
-      - {dp: 0, dr: 0, t: 190, wait_ms: 220}
+      - {dp: 25, dr: 15, t: 300, wait_ms: 330}   # slowed from 190: too like em-excited-bob (Chip, audition 2026-12-08)
+      - {dp: -25, dr: -15, t: 300, wait_ms: 330}
+      - {dp: 25, dr: 15, t: 300, wait_ms: 330}
+      - {dp: 0, dr: 0, t: 300, wait_ms: 330}
 
   - id: ex-head-cock
     name: "Head Cock — classic parrot tilt"
