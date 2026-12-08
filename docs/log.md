@@ -3229,6 +3229,15 @@ questions, `nod` on goodbyes), against "only when the reply calls for it".
 `tests/voice_shutdown_haiku.py --repeat 2` 30/30 - the new first line
 didn't disturb `MODE:`.
 
+Restraint tightened in `identity.md` (Chip, same day): roughly one reply
+in four at most, and a named list of what gets none (plain questions and
+facts, small talk, thanks, greetings, goodbyes, hunting for a feeling).
+Rerun: neutral lines cued 8/8 -> 3/8, feeling lines 16/16 -> 14/16, all
+26 still well-formed; shutdown still 30/30. The leftover: "what's a
+capstan" still got `thinking` both times. The test's lines are
+deliberately mostly emotional, so real conversation should cue far less;
+the journal review settles whether more is needed.
+
 ### 4.13 Pi to Arduino Serial Link
 
 **Startup head snap traced to back-to-back resets, 2026-10-15.** Chip saw
